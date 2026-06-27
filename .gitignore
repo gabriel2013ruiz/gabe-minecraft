@@ -1,4 +1,14 @@
+# macOS
 .DS_Store
-.vercel
-node_modules
 *.log
+
+# Vercel
+.vercel
+
+# Local dev/test tooling (kept off the deployed static site)
+node_modules
+package.json
+package-lock.json
+test-game.mjs
+process-photo.mjs
+shot.mjs

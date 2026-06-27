@@ -96,6 +96,12 @@
   .hero .cta{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;position:relative;z-index:2}
   .hero .steve{position:relative;z-index:2;margin-bottom:24px;animation:bob 1.6s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .gabe-hero{display:flex;flex-direction:column;align-items:center}
+  .gabe-hero img{width:90px;height:90px;image-rendering:pixelated;border:4px solid #000;box-shadow:6px 6px 0 rgba(0,0,0,.35)}
+  .gabe-hero-body{width:74px;height:60px;background:#cfcfcf;border:4px solid #000;border-top:none;position:relative;box-shadow:6px 6px 0 rgba(0,0,0,.35)}
+  .gabe-hero-body .arm{position:absolute;top:0;width:16px;height:46px;background:#cfcfcf;border:4px solid #000}
+  .gabe-hero-body .arm:first-child{left:-20px}
+  .gabe-hero-body .arm:last-child{right:-20px}
 
   /* floating blocks */
   .floaty{position:absolute;z-index:1;animation:spin 8s linear infinite;opacity:.95}
@@ -111,6 +117,9 @@
     box-shadow:inset -6px -6px 0 rgba(0,0,0,.3);}
   .about p{font-size:23px;margin-bottom:10px;color:#eee}
   @media(max-width:640px){.about{grid-template-columns:1fr;text-align:center;justify-items:center}}
+  .gabe-avatar{text-align:center}
+  .gabe-avatar img{width:150px;height:150px;image-rendering:pixelated;border:4px solid #000;box-shadow:inset 0 0 0 3px var(--grass), 6px 6px 0 rgba(0,0,0,.4)}
+  .gabe-avatar figcaption{font-family:'Press Start 2P';font-size:9px;color:var(--gold);margin-top:10px;letter-spacing:1px}
 
   .stats{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:18px}
   .stat{background:#000;border:3px solid var(--grass);padding:8px 14px;font-family:'Press Start 2P';font-size:11px}
@@ -139,7 +148,7 @@
   .game-hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-family:'Press Start 2P';font-size:12px;flex-wrap:wrap;gap:8px}
   .game-hud .lives{color:#ff6b6b}
   .game-hud .score{color:var(--diamond)}
-  #game{width:100%;height:auto;background:linear-gradient(180deg,#0b1d3a,#173a6b 70%,#2f6b2f 70%);border:4px solid #000;touch-action:none;display:block;cursor:pointer}
+  #gameCanvas{width:100%;height:auto;background:linear-gradient(180deg,#0b1d3a,#173a6b 70%,#2f6b2f 70%);border:4px solid #000;touch-action:none;display:block;cursor:pointer}
   .game-controls{display:flex;gap:14px;justify-content:center;margin-top:14px;flex-wrap:wrap;align-items:center}
   .hint{text-align:center;font-size:20px;color:#bdb0e8;margin-top:10px}
   .overlay-msg{text-align:center;font-family:'Press Start 2P';font-size:14px;color:var(--gold);margin-top:8px;min-height:20px}
@@ -178,25 +187,13 @@
   <svg class="floaty" style="left:8%;top:24%;animation-duration:9s" width="46" height="46" viewBox="0 0 16 16"><rect width="16" height="16" fill="#4fe3d6"/><rect x="2" y="2" width="12" height="12" fill="#7af0e6"/><rect x="5" y="5" width="6" height="6" fill="#bafff8"/></svg>
   <svg class="floaty" style="right:9%;top:30%;animation-duration:7s;animation-direction:reverse" width="42" height="42" viewBox="0 0 16 16"><rect width="16" height="16" fill="#c0392b"/><rect x="2" y="2" width="12" height="12" fill="#e74c3c"/><rect x="6" y="2" width="4" height="3" fill="#7a3b1d"/></svg>
 
-  <!-- Steve pixel character -->
-  <div class="steve">
-    <svg width="120" height="170" viewBox="0 0 12 17" aria-label="Steve">
-      <!-- head -->
-      <rect x="3" y="0" width="6" height="6" fill="#b07a52"/>
-      <rect x="3" y="0" width="6" height="2" fill="#3a2a1d"/> <!-- hair -->
-      <rect x="3" y="2" width="1" height="1" fill="#3a2a1d"/>
-      <rect x="8" y="2" width="1" height="1" fill="#3a2a1d"/>
-      <rect x="4" y="3" width="1" height="1" fill="#fff"/><rect x="5" y="3" width="1" height="1" fill="#5a3fb0"/>
-      <rect x="7" y="3" width="1" height="1" fill="#5a3fb0"/><rect x="8" y="3" width="1" height="1" fill="#fff"/>
-      <rect x="5" y="5" width="2" height="1" fill="#7a4a2a"/>
-      <!-- body -->
-      <rect x="3" y="6" width="6" height="5" fill="#2aa3a3"/>
-      <rect x="2" y="6" width="1" height="5" fill="#b07a52"/> <!-- arm -->
-      <rect x="9" y="6" width="1" height="5" fill="#b07a52"/> <!-- arm -->
-      <!-- legs -->
-      <rect x="3" y="11" width="2" height="5" fill="#3a4a9a"/>
-      <rect x="7" y="11" width="2" height="5" fill="#3a4a9a"/>
-    </svg>
+  <!-- Gabe pixel character -->
+  <div class="steve gabe-hero">
+    <img src="assets/gabe-pixel-64.png" alt="Gabe in Minecraft format" />
+    <div class="gabe-hero-body">
+      <span class="arm"></span>
+      <span class="arm"></span>
+    </div>
   </div>
 
   <h1>GABE'S MINECRAFT WORLD</h1>
@@ -212,18 +209,11 @@
   <h2 class="section-title">WHO IS GABE?</h2>
   <p class="section-sub">The blockiest builder in the Overworld</p>
   <div class="about">
-    <!-- creeper avatar -->
-    <svg width="150" height="150" viewBox="0 0 16 16" aria-label="Creeper">
-      <rect width="16" height="16" fill="#4a8a2a"/>
-      <rect x="0" y="0" width="16" height="16" fill="url(#cg)"/>
-      <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fc04a" stop-opacity=".4"/><stop offset="1" stop-color="#2c5e18" stop-opacity=".4"/></linearGradient></defs>
-      <rect x="3" y="3" width="3" height="3" fill="#0d1f0a"/>
-      <rect x="10" y="3" width="3" height="3" fill="#0d1f0a"/>
-      <rect x="6" y="7" width="4" height="2" fill="#0d1f0a"/>
-      <rect x="5" y="9" width="2" height="4" fill="#0d1f0a"/>
-      <rect x="9" y="9" width="2" height="4" fill="#0d1f0a"/>
-      <rect x="6" y="9" width="4" height="2" fill="#0d1f0a"/>
-    </svg>
+    <!-- Gabe IRL, Minecraft-ified -->
+    <figure class="gabe-avatar">
+      <img src="assets/gabe-pixel-64.png" width="150" height="150" alt="Gabe in Minecraft pixel format" />
+      <figcaption>GABE · craftified</figcaption>
+    </figure>
     <div>
       <p>Hey, I'm <b style="color:var(--gold)">Gabe</b>! 👋 I've been crafting epic worlds in Minecraft for years — from towering castles to secret redstone contraptions and diamond-packed mines.</p>
       <p>This is my little corner of the internet where I show off my builds and let you play a mini-game I made. Watch out for creepers! 💚💥</p>
@@ -254,12 +244,12 @@
       <span class="pixel" style="color:var(--gold);font-size:11px">BEST: <span id="best">0</span></span>
       <span class="lives" id="lives">❤️❤️❤️</span>
     </div>
-    <canvas id="game" width="700" height="460"></canvas>
+    <canvas id="gameCanvas" width="700" height="460"></canvas>
     <div class="overlay-msg" id="msg">Press START to play!</div>
     <div class="game-controls">
       <button class="btn gold" id="startBtn">START</button>
     </div>
-    <p class="hint">⬅️ ➡️ Arrow keys / A-D / drag or tap to move Steve.<br>Catch 💎 +10 &nbsp;•&nbsp; Catch 🥇 +50 &nbsp;•&nbsp; Hit 💥 creeper = lose a heart!</p>
+    <p class="hint">⬅️ ➡️ Arrow keys / A-D / drag or tap to move Gabe.<br>Catch 💎 +10 &nbsp;•&nbsp; Catch 🥇 +50 &nbsp;•&nbsp; Hit 💥 creeper = lose a heart!</p>
   </div>
 </section>
 
@@ -343,7 +333,7 @@ document.getElementById('gallery').innerHTML = builds.map(b=>`
 
 /* ---------------- DIAMOND CATCHER GAME ---------------- */
 (function(){
-  const cv = document.getElementById('game');
+  const cv = document.getElementById('gameCanvas');
   const ctx = cv.getContext('2d');
   const W = cv.width, H = cv.height;
   const scoreEl = document.getElementById('score');
@@ -352,8 +342,15 @@ document.getElementById('gallery').innerHTML = builds.map(b=>`
   const msgEl   = document.getElementById('msg');
   const startBtn= document.getElementById('startBtn');
 
-  let best = +(localStorage.getItem('gabeBest')||0);
+  let best = 0;
+  try { best = +(localStorage.getItem('gabeBest')||0); } catch(e){}
   bestEl.textContent = best;
+
+  // Gabe's pixel face for the catcher
+  const gabeImg = new Image();
+  let gabeReady = false;
+  gabeImg.onload = ()=>{ gabeReady = true; if(!running) draw(); };
+  gabeImg.src = 'assets/gabe-pixel-64.png';
 
   const player = { w:64, h:48, x:W/2-32, speed:7 };
   let items=[], score=0, lives=3, running=false, spawnT=0, t=0, diff=1;
@@ -381,19 +378,25 @@ document.getElementById('gallery').innerHTML = builds.map(b=>`
 
   // draw helpers (blocky)
   function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x|0,y|0,w,h);}
-  function drawSteve(x,y){
-    const u=player.w/8; // unit
-    // legs
-    px(x+u, y+u*4, u*2, u*2,'#3a4a9a'); px(x+u*5, y+u*4, u*2, u*2,'#3a4a9a');
-    // body
-    px(x+u, y+u, u*6, u*3,'#2aa3a3');
-    // arms (held up like a basket)
-    px(x, y, u, u*3,'#b07a52'); px(x+u*7, y, u, u*3,'#b07a52');
-    // head
-    px(x+u*2, y-u*2, u*4, u*2,'#b07a52');
-    px(x+u*2, y-u*2, u*4, u,'#3a2a1d');
-    // basket hint (top opening)
-    px(x+u, y, u*6, u*0.6,'#6b4420');
+  function drawGabe(x,y){
+    const u=player.w/8; // unit (player.w=64 -> u=8)
+    // grey hoodie torso (matches Gabe's real hoodie!)
+    px(x, y+u*1.5, player.w, u*3.6,'#cfcfcf');
+    px(x, y+u*1.5, player.w, u,'#e2e2e2');        // light shoulder
+    px(x, y+u*4.1, player.w, u,'#b3b3b3');        // bottom shade
+    // hood collar
+    px(x+u*1.5, y+u*0.8, u*5, u,'#bdbdbd');
+    // raised arms (catching pose)
+    px(x-u*0.4, y, u*1.6, u*3,'#cfcfcf'); px(x+player.w-u*1.2, y, u*1.6, u*3,'#cfcfcf');
+    // hands
+    px(x-u*0.4, y, u*1.6, u,'#c98a5a'); px(x+player.w-u*1.2, y, u*1.6, u,'#c98a5a');
+    // head = Gabe's pixel photo
+    const hs=u*4.6;
+    const hx=x+(player.w-hs)/2, hy=y-hs+u*1.2;
+    if(gabeReady){ ctx.imageSmoothingEnabled=false; ctx.drawImage(gabeImg, hx, hy, hs, hs); }
+    else { px(hx,hy,hs,hs,'#c98a5a'); }            // fallback while loading
+    px(hx-1,hy-1,hs+2,1,'#000'); px(hx-1,hy+hs,hs+2,1,'#000'); // tiny frame
+    px(hx-1,hy,1,hs,'#000'); px(hx+hs,hy,1,hs,'#000');
   }
   function drawDiamond(x,y,s){
     const u=s/6;
@@ -483,7 +486,7 @@ document.getElementById('gallery').innerHTML = builds.map(b=>`
       else if(it.type==='gold')drawGold(it.x,it.y,it.size);
       else drawCreeper(it.x,it.y,it.size);
     });
-    drawSteve(player.x, H-player.h-6);
+    drawGabe(player.x, H-player.h-6);
     parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/20);px(p.x,p.y,4,4,p.c);ctx.globalAlpha=1;});
     ctx.restore();
   }
