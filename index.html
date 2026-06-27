@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gabe's Minecraft World ⛏️</title>
+<meta name="description" content="Gabe's Minecraft World — builds, blocks, and a playable Diamond Catcher game!" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%235aa83a'/%3E%3Crect y='5' width='16' height='11' fill='%238a5a2b'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --grass:#5aa83a; --grass-dark:#3e7a27; --dirt:#8a5a2b; --dirt-dark:#6b4420;
+    --sky1:#7ec0ff; --sky2:#bfe3ff; --stone:#7d7d7d; --diamond:#4fe3d6;
+    --ink:#1d1206; --gold:#f6c945; --night:#1a1230;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'VT323',monospace;
+    background:var(--night);
+    color:#fff;
+    font-size:20px;
+    line-height:1.4;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.pixel{font-family:'Press Start 2P',cursive;line-height:1.5;}
+  img{image-rendering:pixelated;display:block}
+  svg{image-rendering:pixelated}
+  a{color:var(--diamond)}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-block;
+    font-family:'Press Start 2P',cursive;
+    font-size:14px;
+    color:#fff;
+    background:var(--grass);
+    border:none;
+    padding:16px 22px;
+    cursor:pointer;
+    text-decoration:none;
+    box-shadow:inset -4px -4px 0 rgba(0,0,0,.35), inset 4px 4px 0 rgba(255,255,255,.25), 0 6px 0 #2c5e18;
+    transition:transform .05s, box-shadow .05s;
+    text-transform:uppercase;
+  }
+  .btn:active{transform:translateY(4px);box-shadow:inset -4px -4px 0 rgba(0,0,0,.35), inset 4px 4px 0 rgba(255,255,255,.25), 0 2px 0 #2c5e18;}
+  .btn.gold{background:var(--gold);color:#3a2a00;box-shadow:inset -4px -4px 0 rgba(0,0,0,.25), inset 4px 4px 0 rgba(255,255,255,.4), 0 6px 0 #a9821f;}
+
+  /* ---------- Top bar ---------- */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 22px;
+    background:rgba(26,18,48,.92);
+    border-bottom:4px solid #000;
+    backdrop-filter:blur(4px);
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-family:'Press Start 2P';font-size:14px;color:#fff}
+  .nav-links{display:flex;gap:22px;font-family:'Press Start 2P';font-size:11px}
+  .nav-links a{color:#cfe9ff;text-decoration:none}
+  .nav-links a:hover{color:var(--gold)}
+  @media(max-width:640px){.nav-links{display:none}}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    min-height:88vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    padding:60px 20px 120px;
+    background:linear-gradient(180deg,var(--sky1) 0%, var(--sky2) 55%, var(--grass) 55%, var(--grass) 60%, var(--dirt) 60%);
+    overflow:hidden;
+  }
+  .clouds{position:absolute;inset:0;pointer-events:none}
+  .cloud{position:absolute;width:120px;height:48px;background:
+    radial-gradient(circle at 30% 60%, #fff 0 24px, transparent 25px),
+    radial-gradient(circle at 60% 50%, #fff 0 30px, transparent 31px),
+    radial-gradient(circle at 80% 65%, #fff 0 20px, transparent 21px);
+    opacity:.9;animation:drift linear infinite;
+  }
+  @keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(110vw)}}
+  .hero h1{
+    font-size:clamp(22px,5vw,52px);
+    color:#fff;
+    text-shadow:4px 4px 0 #000, 8px 8px 0 rgba(0,0,0,.25);
+    margin-bottom:18px;
+    position:relative;z-index:2;
+  }
+  .hero p.tag{
+    font-family:'VT323';font-size:clamp(20px,3vw,30px);
+    color:#143;background:rgba(255,255,255,.7);
+    padding:4px 14px;border:3px solid #000;position:relative;z-index:2;margin-bottom:30px;
+  }
+  .hero .cta{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;position:relative;z-index:2}
+  .hero .steve{position:relative;z-index:2;margin-bottom:24px;animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+  /* floating blocks */
+  .floaty{position:absolute;z-index:1;animation:spin 8s linear infinite;opacity:.95}
+  @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+  /* ---------- Sections ---------- */
+  section{padding:70px 20px;max-width:1040px;margin:0 auto}
+  .section-title{text-align:center;font-size:clamp(18px,3.5vw,30px);margin-bottom:14px;color:var(--gold);text-shadow:3px 3px 0 #000}
+  .section-sub{text-align:center;font-size:24px;color:#cdbfff;margin-bottom:40px}
+
+  .about{display:grid;grid-template-columns:160px 1fr;gap:30px;align-items:center;
+    background:rgba(255,255,255,.05);border:4px solid #000;padding:26px;
+    box-shadow:inset -6px -6px 0 rgba(0,0,0,.3);}
+  .about p{font-size:23px;margin-bottom:10px;color:#eee}
+  @media(max-width:640px){.about{grid-template-columns:1fr;text-align:center;justify-items:center}}
+
+  .stats{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+  .stat{background:#000;border:3px solid var(--grass);padding:8px 14px;font-family:'Press Start 2P';font-size:11px}
+  .stat b{color:var(--gold)}
+
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+  .card{
+    background:#241a3d;border:4px solid #000;overflow:hidden;
+    box-shadow:inset -6px -6px 0 rgba(0,0,0,.35);
+    transition:transform .12s;
+  }
+  .card:hover{transform:translateY(-6px) scale(1.02)}
+  .card .thumb{width:100%;height:170px;display:block}
+  .card .cap{padding:12px 14px}
+  .card .cap h3{font-size:11px;color:var(--gold);margin-bottom:8px}
+  .card .cap p{font-size:19px;color:#d9d0ff}
+
+  /* game */
+  .game-wrap{
+    max-width:760px;margin:0 auto;
+    background:#120c24;border:6px solid #000;
+    box-shadow:inset -8px -8px 0 rgba(0,0,0,.4), 0 0 0 4px var(--grass);
+    padding:18px;
+  }
+  .game-hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-family:'Press Start 2P';font-size:12px;flex-wrap:wrap;gap:8px}
+  .game-hud .lives{color:#ff6b6b}
+  .game-hud .score{color:var(--diamond)}
+  #game{width:100%;height:auto;background:linear-gradient(180deg,#0b1d3a,#173a6b 70%,#2f6b2f 70%);border:4px solid #000;touch-action:none;display:block;cursor:pointer}
+  .game-controls{display:flex;gap:14px;justify-content:center;margin-top:14px;flex-wrap:wrap;align-items:center}
+  .hint{text-align:center;font-size:20px;color:#bdb0e8;margin-top:10px}
+  .overlay-msg{text-align:center;font-family:'Press Start 2P';font-size:14px;color:var(--gold);margin-top:8px;min-height:20px}
+
+  footer{
+    text-align:center;padding:40px 20px;background:#000;border-top:6px solid var(--grass);
+    font-family:'Press Start 2P';font-size:11px;color:#9fb8ff;line-height:2;
+  }
+  footer a{color:var(--gold);text-decoration:none}
+  .heart{color:#ff5a5a}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#5aa83a"/><rect y="6" width="16" height="10" fill="#8a5a2b"/><rect x="2" y="1" width="3" height="3" fill="#6fc04a"/><rect x="9" y="2" width="3" height="3" fill="#6fc04a"/></svg>
+    GABE⛏️CRAFT
+  </div>
+  <nav class="nav-links">
+    <a href="#about">About</a>
+    <a href="#builds">Builds</a>
+    <a href="#game">Play</a>
+  </nav>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" style="max-width:none;padding-top:40px">
+  <div class="clouds">
+    <div class="cloud" style="top:8%;animation-duration:34s"></div>
+    <div class="cloud" style="top:20%;animation-duration:48s;animation-delay:-10s;transform:scale(.7)"></div>
+    <div class="cloud" style="top:32%;animation-duration:40s;animation-delay:-22s;transform:scale(1.2)"></div>
+  </div>
+
+  <!-- floating decorative blocks -->
+  <svg class="floaty" style="left:8%;top:24%;animation-duration:9s" width="46" height="46" viewBox="0 0 16 16"><rect width="16" height="16" fill="#4fe3d6"/><rect x="2" y="2" width="12" height="12" fill="#7af0e6"/><rect x="5" y="5" width="6" height="6" fill="#bafff8"/></svg>
+  <svg class="floaty" style="right:9%;top:30%;animation-duration:7s;animation-direction:reverse" width="42" height="42" viewBox="0 0 16 16"><rect width="16" height="16" fill="#c0392b"/><rect x="2" y="2" width="12" height="12" fill="#e74c3c"/><rect x="6" y="2" width="4" height="3" fill="#7a3b1d"/></svg>
+
+  <!-- Steve pixel character -->
+  <div class="steve">
+    <svg width="120" height="170" viewBox="0 0 12 17" aria-label="Steve">
+      <!-- head -->
+      <rect x="3" y="0" width="6" height="6" fill="#b07a52"/>
+      <rect x="3" y="0" width="6" height="2" fill="#3a2a1d"/> <!-- hair -->
+      <rect x="3" y="2" width="1" height="1" fill="#3a2a1d"/>
+      <rect x="8" y="2" width="1" height="1" fill="#3a2a1d"/>
+      <rect x="4" y="3" width="1" height="1" fill="#fff"/><rect x="5" y="3" width="1" height="1" fill="#5a3fb0"/>
+      <rect x="7" y="3" width="1" height="1" fill="#5a3fb0"/><rect x="8" y="3" width="1" height="1" fill="#fff"/>
+      <rect x="5" y="5" width="2" height="1" fill="#7a4a2a"/>
+      <!-- body -->
+      <rect x="3" y="6" width="6" height="5" fill="#2aa3a3"/>
+      <rect x="2" y="6" width="1" height="5" fill="#b07a52"/> <!-- arm -->
+      <rect x="9" y="6" width="1" height="5" fill="#b07a52"/> <!-- arm -->
+      <!-- legs -->
+      <rect x="3" y="11" width="2" height="5" fill="#3a4a9a"/>
+      <rect x="7" y="11" width="2" height="5" fill="#3a4a9a"/>
+    </svg>
+  </div>
+
+  <h1>GABE'S MINECRAFT WORLD</h1>
+  <p class="tag">⛏️ Mine • Craft • Build • Survive ⛏️</p>
+  <div class="cta">
+    <a href="#game" class="btn gold">▶ PLAY THE GAME</a>
+    <a href="#builds" class="btn">SEE MY BUILDS</a>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section id="about">
+  <h2 class="section-title">WHO IS GABE?</h2>
+  <p class="section-sub">The blockiest builder in the Overworld</p>
+  <div class="about">
+    <!-- creeper avatar -->
+    <svg width="150" height="150" viewBox="0 0 16 16" aria-label="Creeper">
+      <rect width="16" height="16" fill="#4a8a2a"/>
+      <rect x="0" y="0" width="16" height="16" fill="url(#cg)"/>
+      <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fc04a" stop-opacity=".4"/><stop offset="1" stop-color="#2c5e18" stop-opacity=".4"/></linearGradient></defs>
+      <rect x="3" y="3" width="3" height="3" fill="#0d1f0a"/>
+      <rect x="10" y="3" width="3" height="3" fill="#0d1f0a"/>
+      <rect x="6" y="7" width="4" height="2" fill="#0d1f0a"/>
+      <rect x="5" y="9" width="2" height="4" fill="#0d1f0a"/>
+      <rect x="9" y="9" width="2" height="4" fill="#0d1f0a"/>
+      <rect x="6" y="9" width="4" height="2" fill="#0d1f0a"/>
+    </svg>
+    <div>
+      <p>Hey, I'm <b style="color:var(--gold)">Gabe</b>! 👋 I've been crafting epic worlds in Minecraft for years — from towering castles to secret redstone contraptions and diamond-packed mines.</p>
+      <p>This is my little corner of the internet where I show off my builds and let you play a mini-game I made. Watch out for creepers! 💚💥</p>
+      <div class="stats">
+        <div class="stat">⛏️ Blocks Mined <b>1,204,567</b></div>
+        <div class="stat">💎 Diamonds <b>9,341</b></div>
+        <div class="stat">🏰 Builds <b>87</b></div>
+        <div class="stat">💀 Creeper Deaths <b>∞</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BUILDS (image gallery) ================= -->
+<section id="builds">
+  <h2 class="section-title">MY EPIC BUILDS</h2>
+  <p class="section-sub">Pixel by pixel, block by block</p>
+  <div class="gallery" id="gallery"><!-- filled by JS --></div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="game">
+  <h2 class="section-title">💎 DIAMOND CATCHER 💎</h2>
+  <p class="section-sub">Catch the diamonds — dodge the creepers!</p>
+  <div class="game-wrap">
+    <div class="game-hud">
+      <span class="score">SCORE: <span id="score">0</span></span>
+      <span class="pixel" style="color:var(--gold);font-size:11px">BEST: <span id="best">0</span></span>
+      <span class="lives" id="lives">❤️❤️❤️</span>
+    </div>
+    <canvas id="game" width="700" height="460"></canvas>
+    <div class="overlay-msg" id="msg">Press START to play!</div>
+    <div class="game-controls">
+      <button class="btn gold" id="startBtn">START</button>
+    </div>
+    <p class="hint">⬅️ ➡️ Arrow keys / A-D / drag or tap to move Steve.<br>Catch 💎 +10 &nbsp;•&nbsp; Catch 🥇 +50 &nbsp;•&nbsp; Hit 💥 creeper = lose a heart!</p>
+  </div>
+</section>
+
+<footer>
+  <div>🟩 Built by GABE in his Minecraft World 🟩</div>
+  <div>Made with <span class="heart">❤️</span> &amp; lots of blocks · 2026</div>
+  <div style="margin-top:10px;font-size:9px;color:#667">Not affiliated with Mojang/Microsoft. Fan project for fun.</div>
+</footer>
+
+<script>
+/* ---------------- BUILD GALLERY (procedural pixel art) ---------------- */
+const builds = [
+  {t:"Diamond Castle", d:"A shining fortress carved from the mountainside.", c:"castle"},
+  {t:"Cozy Tree House", d:"My survival base hidden in the oak canopy.", c:"tree"},
+  {t:"Deep Diamond Mine", d:"Branch-mined all the way to bedrock. Worth it.", c:"mine"},
+  {t:"Redstone Lab", d:"Auto-farms, hidden doors, and chaos machines.", c:"redstone"},
+  {t:"Nether Portal", d:"A gateway to the fiery dimension. Spooky!", c:"nether"},
+  {t:"Pixel Pyramid", d:"A desert temple full of sandy secrets.", c:"pyramid"},
+];
+
+function thumb(kind){
+  // returns an inline SVG string of a blocky scene, 100x70 grid scaled
+  const sky="#173a6b", grass="#5aa83a", dirt="#8a5a2b", stone="#7d7d7d";
+  let s=`<svg class="thumb" viewBox="0 0 20 14" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">`;
+  s+=`<rect width="20" height="14" fill="${sky}"/>`;
+  // sun/moon
+  s+=`<rect x="16" y="1" width="2" height="2" fill="#f6e27a"/>`;
+  if(kind==="castle"){
+    s+=`<rect y="10" width="20" height="4" fill="${grass}"/>`;
+    s+=`<rect x="4" y="4" width="12" height="7" fill="${stone}"/>`;
+    for(let i=4;i<16;i+=2) s+=`<rect x="${i}" y="3" width="1" height="1" fill="${stone}"/>`;
+    s+=`<rect x="9" y="7" width="2" height="4" fill="#3a2a1d"/>`; // door
+    s+=`<rect x="5" y="6" width="1" height="1" fill="#ffd76b"/><rect x="14" y="6" width="1" height="1" fill="#ffd76b"/>`;
+    s+=`<rect x="3" y="2" width="2" height="9" fill="${stone}"/><rect x="15" y="2" width="2" height="9" fill="${stone}"/>`;
+  } else if(kind==="tree"){
+    s+=`<rect y="10" width="20" height="4" fill="${grass}"/>`;
+    s+=`<rect x="9" y="6" width="2" height="6" fill="#6b4420"/>`;
+    s+=`<rect x="5" y="2" width="10" height="6" fill="#2e7d32"/>`;
+    s+=`<rect x="6" y="1" width="8" height="2" fill="#3da047"/>`;
+    s+=`<rect x="7" y="7" width="6" height="3" fill="#8a5a2b"/>`; // house
+    s+=`<rect x="9" y="8" width="2" height="2" fill="#ffd76b"/>`;
+  } else if(kind==="mine"){
+    s+=`<rect y="6" width="20" height="8" fill="${dirt}"/>`;
+    s+=`<rect y="6" width="20" height="1" fill="${grass}"/>`;
+    s+=`<rect x="2" y="8" width="16" height="5" fill="#5a3a1c"/>`; // tunnel
+    // ores
+    s+=`<rect x="4" y="9" width="1" height="1" fill="#4fe3d6"/><rect x="8" y="11" width="1" height="1" fill="#4fe3d6"/>`;
+    s+=`<rect x="13" y="10" width="1" height="1" fill="#ffd76b"/><rect x="11" y="9" width="1" height="1" fill="#ff5a5a"/>`;
+    s+=`<rect x="15" y="12" width="1" height="1" fill="#4fe3d6"/>`;
+    s+=`<rect x="9" y="10" width="1" height="1" fill="#222"/>`; // torch glow
+  } else if(kind==="redstone"){
+    s+=`<rect y="10" width="20" height="4" fill="${grass}"/>`;
+    s+=`<rect x="3" y="5" width="14" height="6" fill="${stone}"/>`;
+    for(let i=4;i<16;i+=3){ s+=`<rect x="${i}" y="6" width="2" height="2" fill="#3a3f4a"/>`; }
+    s+=`<rect x="4" y="9" width="12" height="1" fill="#e23b3b"/>`; // redstone line
+    s+=`<rect x="6" y="8" width="1" height="1" fill="#ff6b6b"/><rect x="12" y="8" width="1" height="1" fill="#ff6b6b"/>`;
+  } else if(kind==="nether"){
+    s+=`<rect y="10" width="20" height="4" fill="#5a1a1a"/>`;
+    s+=`<rect x="6" y="3" width="8" height="8" fill="#3a1a4a"/>`; // obsidian
+    s+=`<rect x="7" y="4" width="6" height="6" fill="#7a3fd6" opacity=".8"/>`; // portal
+    s+=`<rect x="8" y="5" width="1" height="1" fill="#c9a6ff"/><rect x="11" y="7" width="1" height="1" fill="#c9a6ff"/>`;
+    s+=`<rect x="2" y="9" width="2" height="2" fill="#ff7a1a"/>`; // lava
+  } else { // pyramid
+    s+=`<rect y="10" width="20" height="4" fill="#e6d27a"/>`;
+    s+=`<rect x="9" y="3" width="2" height="1" fill="#d9c25a"/>`;
+    s+=`<rect x="8" y="4" width="4" height="1" fill="#d9c25a"/>`;
+    s+=`<rect x="7" y="5" width="6" height="1" fill="#e6d27a"/>`;
+    s+=`<rect x="6" y="6" width="8" height="1" fill="#d9c25a"/>`;
+    s+=`<rect x="5" y="7" width="10" height="1" fill="#e6d27a"/>`;
+    s+=`<rect x="4" y="8" width="12" height="2" fill="#d9c25a"/>`;
+    s+=`<rect x="9" y="8" width="2" height="2" fill="#3a2a1d"/>`;
+  }
+  s+=`</svg>`;
+  return s;
+}
+document.getElementById('gallery').innerHTML = builds.map(b=>`
+  <div class="card">
+    ${thumb(b.c)}
+    <div class="cap"><h3>${b.t}</h3><p>${b.d}</p></div>
+  </div>`).join('');
+
+/* ---------------- DIAMOND CATCHER GAME ---------------- */
+(function(){
+  const cv = document.getElementById('game');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const scoreEl = document.getElementById('score');
+  const bestEl  = document.getElementById('best');
+  const livesEl = document.getElementById('lives');
+  const msgEl   = document.getElementById('msg');
+  const startBtn= document.getElementById('startBtn');
+
+  let best = +(localStorage.getItem('gabeBest')||0);
+  bestEl.textContent = best;
+
+  const player = { w:64, h:48, x:W/2-32, speed:7 };
+  let items=[], score=0, lives=3, running=false, spawnT=0, t=0, diff=1;
+  let left=false, right=false, targetX=null;
+
+  function reset(){
+    items=[]; score=0; lives=3; diff=1; spawnT=0; t=0;
+    player.x=W/2-player.w/2; targetX=null;
+    updateHUD();
+  }
+  function updateHUD(){
+    scoreEl.textContent=score;
+    livesEl.textContent='❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,3-lives));
+  }
+
+  function spawn(){
+    const r=Math.random();
+    let type;
+    if(r<0.18) type='creeper';
+    else if(r<0.30) type='gold';
+    else type='diamond';
+    const size = type==='creeper'?40:30;
+    items.push({ type, x:Math.random()*(W-size), y:-size, size, vy:2+Math.random()*1.5+diff*0.6, rot:0 });
+  }
+
+  // draw helpers (blocky)
+  function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x|0,y|0,w,h);}
+  function drawSteve(x,y){
+    const u=player.w/8; // unit
+    // legs
+    px(x+u, y+u*4, u*2, u*2,'#3a4a9a'); px(x+u*5, y+u*4, u*2, u*2,'#3a4a9a');
+    // body
+    px(x+u, y+u, u*6, u*3,'#2aa3a3');
+    // arms (held up like a basket)
+    px(x, y, u, u*3,'#b07a52'); px(x+u*7, y, u, u*3,'#b07a52');
+    // head
+    px(x+u*2, y-u*2, u*4, u*2,'#b07a52');
+    px(x+u*2, y-u*2, u*4, u,'#3a2a1d');
+    // basket hint (top opening)
+    px(x+u, y, u*6, u*0.6,'#6b4420');
+  }
+  function drawDiamond(x,y,s){
+    const u=s/6;
+    px(x+u*2,y,      u*2,u,  '#bafff8');
+    px(x+u,  y+u,    u*4,u,  '#7af0e6');
+    px(x,    y+u*2,  u*6,u,  '#4fe3d6');
+    px(x+u,  y+u*3,  u*4,u,  '#37b6ab');
+    px(x+u*2,y+u*4,  u*2,u,  '#2a8f86');
+    px(x+u*2,y+u,    u,  u,  '#fff'); // sparkle
+  }
+  function drawGold(x,y,s){
+    const u=s/6;
+    px(x+u,y+u,u*4,u*4,'#f6c945');
+    px(x+u,y+u,u*4,u,'#ffe79a');
+    px(x+u,y+u*4,u*4,u,'#b9871f');
+    px(x+u*2,y+u*2,u,u,'#fff');
+  }
+  function drawCreeper(x,y,s){
+    const u=s/8;
+    px(x,y,s,s,'#5aa83a');
+    px(x,y,s,u,'#6fc04a');
+    px(x+u, y+u*2, u*2,u*2,'#0d1f0a');
+    px(x+u*5,y+u*2, u*2,u*2,'#0d1f0a');
+    px(x+u*3,y+u*4, u*2,u,'#0d1f0a');
+    px(x+u*2,y+u*5, u,u*2,'#0d1f0a');
+    px(x+u*5,y+u*5, u,u*2,'#0d1f0a');
+    px(x+u*3,y+u*5, u*2,u,'#0d1f0a');
+  }
+
+  // particles for catches
+  let parts=[];
+  function burst(x,y,c){for(let i=0;i<10;i++)parts.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-1)*5,life:20,c});}
+
+  function update(){
+    t++;
+    diff = 1 + score/300;
+    // movement
+    if(targetX!=null){
+      const c=player.x+player.w/2;
+      if(Math.abs(targetX-c)>player.speed) player.x += Math.sign(targetX-c)*player.speed*1.6;
+      else player.x = targetX-player.w/2;
+    }
+    if(left) player.x-=player.speed;
+    if(right) player.x+=player.speed;
+    player.x=Math.max(0,Math.min(W-player.w,player.x));
+
+    spawnT--;
+    if(spawnT<=0){ spawn(); spawnT=Math.max(22, 60 - diff*8); }
+
+    const py=H-player.h-6;
+    for(let i=items.length-1;i>=0;i--){
+      const it=items[i];
+      it.y+=it.vy;
+      // catch test
+      if(it.y+it.size>py && it.y<py+player.h &&
+         it.x+it.size>player.x+6 && it.x<player.x+player.w-6){
+        if(it.type==='creeper'){
+          lives--; burst(it.x+it.size/2,it.y,'#ff6b6b'); shake=10;
+          if(lives<=0){ gameOver(); }
+        } else {
+          score += it.type==='gold'?50:10;
+          burst(it.x+it.size/2,it.y, it.type==='gold'?'#f6c945':'#4fe3d6');
+        }
+        items.splice(i,1); updateHUD(); continue;
+      }
+      if(it.y>H){ items.splice(i,1); }
+    }
+    for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.life--;if(p.life<=0)parts.splice(i,1);}
+  }
+
+  let shake=0;
+  function draw(){
+    ctx.save();
+    if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake--;}
+    // bg
+    const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#0b1d3a');g.addColorStop(.7,'#173a6b');g.addColorStop(.7,'#2f6b2f');g.addColorStop(1,'#23531f');
+    ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
+    // ground grass top stripe
+    px(0,H*0.7-4,W,4,'#5aa83a');
+    // stars
+    ctx.fillStyle='rgba(255,255,255,.5)';
+    for(let i=0;i<30;i++){const sx=(i*53+ (t*0.2))%W; ctx.fillRect(sx, (i*37)%(H*0.6), 2,2);}
+
+    items.forEach(it=>{
+      if(it.type==='diamond')drawDiamond(it.x,it.y,it.size);
+      else if(it.type==='gold')drawGold(it.x,it.y,it.size);
+      else drawCreeper(it.x,it.y,it.size);
+    });
+    drawSteve(player.x, H-player.h-6);
+    parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/20);px(p.x,p.y,4,4,p.c);ctx.globalAlpha=1;});
+    ctx.restore();
+  }
+
+  function loop(){
+    if(!running)return;
+    update();draw();
+    requestAnimationFrame(loop);
+  }
+
+  function start(){
+    reset(); running=true; msgEl.textContent='Go go go! ⛏️'; startBtn.textContent='RESTART';
+    loop();
+  }
+  function gameOver(){
+    running=false;
+    if(score>best){best=score;localStorage.setItem('gabeBest',best);bestEl.textContent=best;msgEl.textContent='🏆 NEW BEST: '+score+'!';}
+    else msgEl.textContent='💀 Game Over! Score: '+score+' — try again!';
+    startBtn.textContent='PLAY AGAIN';
+    // final frame
+    draw();
+  }
+
+  // input
+  startBtn.addEventListener('click',start);
+  window.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){left=true;targetX=null;}
+    if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){right=true;targetX=null;}
+    if(e.code==='Space'&&!running){start();e.preventDefault();}
+    if(['ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();
+  });
+  window.addEventListener('keyup',e=>{
+    if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')left=false;
+    if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')right=false;
+  });
+  function pointer(clientX){
+    const r=cv.getBoundingClientRect();
+    targetX=(clientX-r.left)*(W/r.width);
+  }
+  cv.addEventListener('mousemove',e=>{if(running)pointer(e.clientX);});
+  cv.addEventListener('touchmove',e=>{if(running){pointer(e.touches[0].clientX);e.preventDefault();}},{passive:false});
+  cv.addEventListener('touchstart',e=>{if(running){pointer(e.touches[0].clientX);e.preventDefault();}},{passive:false});
+
+  // initial idle frame
+  reset(); draw();
+})();
+</script>
+</body>
+</html>
